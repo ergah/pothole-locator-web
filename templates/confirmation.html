@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Pothole Uploaded!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #111;
+            color: #ffcc00;
+            font-family: 'Press Start 2P', cursive;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        h1 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+        p {
+            margin: 5px 0;
+        }
+        .gif-container {
+            margin: 20px 0;
+        }
+        .back-link {
+            background-color: #ffcc00;
+            color: #111;
+            padding: 10px 20px;
+            text-decoration: none;
+            font-weight: bold;
+            border: 3px solid #fff;
+        }
+        .back-link:hover {
+            background-color: #ffaa00;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Pothole Uploaded Successfully!</h1>
+
+{% if lat and lng %}
+    <p>Location Confirmed:</p>
+    <p>{{ lat }}, {{ lng }}</p>
+{% endif %}
+
+<div class="gif-container">
+    <img src="https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif" alt="Pothole Success GIF">
+</div>
+
+<a class="back-link" href="{{ url_for('index') }}">Report Another Pothole</a>
+
+</body>
+</html>

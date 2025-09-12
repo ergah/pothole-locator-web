@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Pothole Reporter - Everett</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #111;
+            color: #f4f4f4;
+            font-family: 'Press Start 2P', cursive;
+            margin: 0;
+            padding: 20px;
+        }
+        h2, h3 {
+            color: #ffcc00;
+            text-shadow: 2px 2px 5px rgba(255, 204, 0, 0.6);
+        }
+        .flash {
+            padding: 10px;
+            border: 1px solid;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .flash.info {
+            background-color: #ffcc00;
+            color: #111;
+        }
+        .flash.warning {
+            background-color: #ff0000;
+            color: white;
+        }
+        #map {
+            height: 500px;
+            width: 100%;
+            margin: 20px 0;
+            border: 5px solid #ffcc00;
+        }
+        input[type="submit"] {
+            background-color: #ffcc00;
+            color: #111;
+            font-weight: bold;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', cursive;
+        }
+        input[type="submit"]:hover {
+            background-color: #ffaa00;
+        }
+        input, label {
+            font-family: 'Press Start 2P', cursive;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Pothole Reporter - Everett</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<h3>Step 1: Upload Photo</h3>
+<form action="/upload" method="post" enctype="multipart/form-data">
+    <label>Description:</label>
+    <input type="text" name="description" required><br><br>
+    <label>Upload Photo:</label>
+    <input type="file" name="file" accept="image/*" required><br><br>
+    <input type="submit" value="Upload Photo">
+</form>
+
+<h3>Step 2: Confirm Location on Map</h3>
+<div id="map"></div>
+
+<form action="/confirm" method="post">
+    <input type="hidden" name="map_lat" id="map_lat">
+    <input type="hidden" name="map_lng" id="map_lng">
+    <input type="submit" value="Confirm Location">
+</form>
+
+<script>
+    let jsLat = {{ photo_lat|default('null', true) }};
+    let jsLng = {{ photo_lng|default('null', true) }};
+
+    const map = L.map('map');
+    let marker;
+
+    if (jsLat !== null && jsLng !== null) {
+        map.setView([jsLat, jsLng], 15);
+        marker = L.marker([jsLat, jsLng], { draggable: true }).addTo(map);
+    } else {
+        map.setView([42.4084, -71.0537], 13);
+        marker = L.marker([42.4084, -71.0537], { draggable: true }).addTo(map);
+        alert("No GPS data found in photo. Please move the marker to the correct location.");
+    }
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    function updateHiddenFields(latlng) {
+        document.getElementById('map_lat').value = latlng.lat;
+        document.getElementById('map_lng').value = latlng.lng;
+    }
+
+    marker.on('dragend', function() {
+        updateHiddenFields(marker.getLatLng());
+    });
+
+    updateHiddenFields(marker.getLatLng());
+</script>
+
+</body>
+</html>
